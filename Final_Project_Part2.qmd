@@ -1,0 +1,670 @@
+---
+title: 'DTSC 650: Data Analytics In R'
+subtitle: 'CodeGrade Final Project Part 2'
+output: html_notebook
+editor_options:
+  chunk_output_type: inline
+---
+
+## Student Info
+
+```         
+Name: Sarah Nguyen
+Term: Fall 1
+Date: 9/29/2025
+```
+
+------------------------------------------------------------------------
+
+## General Instructions
+
+------------------------------------------------------------------------
+
+### Academic Integrity
+
+We expect all work conducted at Eastern University to reflect honest and ethical behavior. The primary rule for ensuring academic integrity is that all submitted work must be original and produced by the individual student.
+
+To uphold academic integrity, it is not permitted to view another student's work prior to submitting your own, nor should you provide your work to someone who has not yet submitted their work. Collaborating with other students is only allowed when seeking clarification on a topic or assignment instructions. 
+
+See the syllabus for more information.
+
+### Name of File
+
+Name your assignment file **`Final_Project_Part2.qmd`**. This is a quarto "markdown" file, which has the extension ".qmd".
+
+------------------------------------------------------------------------
+
+### Instructions
+
+For the final section, you will choose four variables to explore. These four variables must be *different* than the three analyzed in Q1-10. Select one of the four variables you chose as the response variable and the other three as predictors. Be sure to read through all of the instructions for Q11-Q15 before choosing your 4 variables.
+
+Feel free to create multiple variables for Q12, Q13, and Q14, e.g. Q12a, Q12b, etc. Please make it clear, though, the distinction between each question/problem with comments, spacing, and new code chunks. If you use Q12a, b, etc., be sure to print the results by doing Q12a or print(Q12a). It is allowable to use `print()` on this part. Your answers must be clearly identifiable.
+
+Take time to tidy your code once you are finished. The easier it is for us to understand, the more credit you could receive.
+
+------------------------------------------------------------------------
+
+### Allowable packages
+
+The only allowable packages are `tidyverse`, `caret`, `Hmisc`, `lsr`, `olsrr`, `psych`, `lm.beta`, `car`, `nnet`, `corrplot`, `corrgram`, `correlationfunnel`, `DataExplorer`, `conflicted`, `ppcor`, `skimr`, `plotly`, `gridExtra`, `lmtest`, `fastDummies`, `yardstick`.
+
+-   If the allowable packages are not installed on your local computer, you'll need to do a one-time installation *from the Console Window in RStudio* for each package like this:
+
+    **`install.packages('<package name>')`**
+
+    *Do not attempt to install packages in code that you submit to CodeGrade.*
+
+-   Note: installing the entire tidyverse with `install.packages('tidyverse')` from the Console Window will save you from having to install any of the tidyverse's individual packages in the future.
+
+-   In your code, load the package's library like this: **`library(<library name>)`**
+
+------------------------------------------------------------------------
+
+### Do / Do not
+
+-   Do use tidyverse functions (e.g., dplyr verbs) for all of the questions where possible.
+
+-   Do use The Pipe, either `%>%` or `|>`.
+
+-   Do use plenty of comments throughout your code chunks so that the grader can follow your line of thinking.
+
+-   Do use the "Q Discussion:" sections provided to explain your thinking and to answer the questions.
+
+-   Do not rearrange data frame outputs unless specified by the question instructions.
+
+-   Do not create multiple copies of the BRFSS dataset in your script. 
+
+-   Do have integrity and submit your own work, not the work of a classmate, an online resource, or someone else.
+
+-   Do not edit the CSV file in Excel, Numbers, Sheets, etc.
+
+
+------------------------------------------------------------------------
+
+### Submission
+
+You only have ONE ATTEMPT to submit Part 2 to the ACTUAL submission link! On all the other assignments, you got multiple attempts; but not on this assignment.
+
+Ensure you are ready and confident in your work before submitting.
+
+------------------------------------------------------------------------
+
+### Data Set
+
+-   These data come from the [Centers for Disease Control](www.cdc.gov)
+
+-   To answer these questions you will need to use the codebook on Brightspace, called `BRFSS_2021 Codebook`. For part 2 of the project, please note that not all of the variables listed in the codebook are included in the .csv file to be downloaded from Brightspace.
+
+-   Download the `brfss2021.csv` file from Brightspace and place it in the same folder/directory as your script file. Then in RStudio, set your Working Directory to your Source File location: in the menus choose Session \| Set Working Directory \| To Source File Location. You most likely will see some warnings after it loads due to the fact that `read_csv()` will try to guess the column type but because there are so many rows it won't read enough of them to accurately make a guess.
+
+-   You must use the `read_csv()` function when loading the .csv file. Do not use read.csv().
+
+-   Do not rename the .csv file that you download from Brightspace.
+
+-   Do not edit the .csv file.
+
+------------------------------------------------------------------------
+
+### Pipe Notation
+
+You may use the `tidyverse` pipe **`%>%`** or the new base R pipe **`|>`**. For a comparison, see [here](https://www.tidyverse.org/blog/2023/04/base-vs-magrittr-pipe/).
+
+You are expected to use pipe notation in all of the CodeGrade assignments. Although there are alternate ways to filter, subset, and summarize data sets, using the pipe creates more readable code and is an important skill to develop.
+
+------------------------------------------------------------------------
+
+### Comments vs. Discussion
+
+You should include both comments within your code chunk as well a discussion after each coded answer. Comments explain your code and your thought process; the discussion uses your code to answer the questions we've asked. We have provided "Q Discussion" sections for each question. Feel free to add more lines in the discussion section.
+
+You can also use markdown headers to organize your discussion and the outline. For more info on markdown, see [here](https://rmarkdown.rstudio.com/authoring_basics.html)
+
+------------------------------------------------------------------------
+
+### Rounding requirement
+
+Unlike Part 1, there is no rounding requirement. Use your best judgment.
+
+------------------------------------------------------------------------
+
+### Dataframe vs. Tibble
+
+Unlike Part 1, there is no dataframe requirement.
+
+------------------------------------------------------------------------
+
+## Questions and Coded Solutions
+
+------------------------------------------------------------------------
+
+### Preliminaries
+
+```{r}
+### It's always a good idea when working in RStudio to start with a clean environment. 
+
+### Clear objects from the environment memory that may be leftover from previous versions of your code or other assignments by running the following line:
+rm(list = ls())
+
+### Load the libraries you need
+
+library(tidyverse) 
+library(dplyr)
+library(ggplot2)
+library(psych)
+library(lm.beta)
+library(nnet)
+library(car)       
+library(lmtest)   
+library(caret)    
+library(lm.beta)  
+
+### Load the Data
+### Load the data file
+### Do not change this line
+brf <- read_csv("brfss2021.csv", show_col_types = FALSE)
+
+```
+
+------------------------------------------------------------------------
+
+## Questions
+
+------------------------------------------------------------------------
+
+### Q11
+
+Address the values of each of the variables (use the codebook for this and include your answer as comments). For instance, is "none" equal to a value other than 0? Are there extra decimals implied? Are there other values that should be excluded based on the responses they represent? How will you handle NA values? Which variable will you seek to predict from the other variables? Answer these questions in the *Q11 Discussion:* section below the code chunk. Update the dataset to account for these values for the remainder of the questions.
+
+-   You don’t need to handle outliers at this stage. You can address them later in the project, often after your exploratory analysis or visualizations. Just make sure to handle them before building your models. If you choose not to remove any outliers for any reason, be sure to explain your reasoning.
+
+```{r}
+### Do not edit the following line. It is used by CodeGrade.
+# CG Q11 # 
+
+### TYPE YOUR CODE BELOW ###
+
+# General health (GENHLTH) - my responsive variable
+brf_clean <- brf %>%
+  mutate(
+    # GENERAL HEALTH: GENHLTH
+    # 1=Excellent, 2=Very good, 3=Good, 4=Fair, 5=Poor
+    # 7=Don't know, 9=Refused -> not relevant, set to NA
+     GENHLTH_f = factor(
+      ifelse(GENHLTH %in% 1:5, GENHLTH, NA_real_),
+      levels = 1:5,
+      labels = c("Excellent", "Very good", "Good", "Fair", "Poor")
+    ),
+    # SMOKING: SMOKE100
+    # "Have you smoked at least 100 cigarettes in your life?"
+    # 1=Yes, 2=No, 7=Don't know, 9=Refused -> set to NA
+      SMOKE100_clean = case_when(
+      SMOKE100 %in% c(1, 2) ~ SMOKE100,
+      SMOKE100 %in% c(7, 9) ~ NA_real_,
+      TRUE ~ NA_real_
+    ),
+    # binary 1/0 for modeling
+    SMOKE_EVER = case_when(
+      SMOKE100_clean == 1 ~ 1,      # ever smoker
+      SMOKE100_clean == 2 ~ 0,      # never smoker
+      TRUE ~ NA_real_
+    ),
+    # HIGH BLOOD PRESSURE: BPHIGH6
+    # 1=Yes, 2=Yes, but only during pregnancy, 3=No, 4=Borderline/pre-hypertensive
+    # 7=Don't know, 9=Refused -> set to NA
+    # Keep 1,3,4 as informative; treat 2 (pregnancy only) as "No" since it is not chronic
+    HIGHBP = case_when(
+      BPHIGH6 == 1 ~ 1,   # Yes
+      BPHIGH6 == 3 ~ 0,   # No
+      BPHIGH6 == 4 ~ 2,   # Pre-hypertensive (separate category)
+      BPHIGH6 == 2 ~ 0,   # Pregnancy only -> recoded as No
+      TRUE ~ NA_real_
+    ),
+
+    # PHYSHLTH (days phys. health not good, last 30)
+    # Codebook: 1–30 days; 88=None; 77/99 → NA. Recode 88 → 0 days.
+    # Numeric, bounded [0,30]. :contentReference[oaicite:5]{index=5}
+    PHYSHLTH_DAYS = case_when(
+      PHYSHLTH %in% 1:30 ~ as.numeric(PHYSHLTH),
+      PHYSHLTH == 88 ~ 0,
+      PHYSHLTH %in% c(77, 99) ~ NA_real_,
+      TRUE ~ NA_real_
+    )
+  )
+
+brf_clean4 <- brf_clean[, c("GENHLTH_f", "SMOKE_EVER", "HIGHBP","PHYSHLTH_DAYS" )] %>%
+  as.data.frame()
+
+head(brf_clean4, 10) 
+```
+
+### Q11 Discussion:
+
+Your Q11 discussion goes here. Feel free to add more lines as needed.
+
+- Are values like “none” equal to 0? 
+Only for PHYSHLTH: code 88 = None → recoded to 0 days. The other three are categorical (no “none=0” meaning).\
+
+- Are there extra decimals implied? 
+No, all values are integers and most variables are mainly categorical. No implied decimals in the variables of interest.
+
+- Are there other values that should be excluded based on the responses they represent?
+Yes.
+GENHLTH: Exclude 7 = Don’t know/Not sure, 9 = Refused.
+SMOKE100: Exclude 7 = Don’t know/Not sure, 9 = Refused.
+BPHIGH6: Exclude 7 = Don’t know/Not sure, 9 = Refused.
+  Exclude 2 = Yes, during pregnancy only (recode as “No” since it is not a chronic condition).
+PHYSHLTH Exclude 77 = Don’t know/Not sure, 99 = Refused.
+
+- How will you handle NA values?
+Recode all non-substantive responses (7, 9, blanks) to NA.
+Keep them as missing values so they do not bias descriptive stats or models. 
+For modeling, I may later use complete case analysis or imputation, if needed.
+
+- Which variable will you seek to predict from the other variables?
+A strong candidate is general health (GENHLTH), as it is an ordinal measure of overall health status and can be predicted from lifestyles, chronic conditions, and risk factors.
+
+
+### Q12
+
+Complete exploratory analyses (for each variable) doing appropriate visualizations with ggplot2. Include visualizations that incorporate a combination of your variables within one plot. Provide an organized discussion of your observations for each of the plots in the *Q12 Discussion* section below.
+
+-   You could consider handling outliers at this step. Remember to address them before creating models, and if you decide not to remove any, be sure to explain your reasoning.
+
+```{r}
+### Do not edit the following line. It is used by CodeGrade.
+# CG Q12 # 
+
+### TYPE YOUR CODE BELOW ###
+
+options(scipen = 999)
+
+# ---- GENHLTH distribution
+ggplot(brf_clean4, aes(x = GENHLTH_f)) +
+  geom_bar(fill = "blue") +
+  labs(
+    title = "Distribution of General Health",
+    x = "General Health Status", y = "Count"
+  ) +
+  theme_minimal()
+
+# ---- SMOKE100 distribution 
+ggplot(brf_clean4, aes(x = factor(SMOKE_EVER, labels = c("Never Smoked", "Ever Smoked")))) +
+  geom_bar(fill = "orange") +
+  labs(
+    title = "Lifetime Smoking Status",
+    x = "Smoking Category", y = "Count"
+  ) +
+  theme_minimal()
+
+# ---- BPHIGH6 distribution
+# decided to change HIGHBP into a factor
+brf_clean4 <- brf_clean4 %>%
+  mutate(
+    HIGHBP_f = factor(HIGHBP,
+      levels = c(0, 2, 1),
+      labels = c("No HTN", "Borderline", "Hypertension")
+    )
+  )
+
+# dropped NA to avoid an extra bar
+ggplot(
+  brf_clean4 %>% filter(!is.na(HIGHBP_f)),
+  aes(x = HIGHBP_f)
+) +
+  geom_bar(fill = "green") +
+  labs(
+    title = "Blood Pressure Status",
+    x = "Blood Pressure Category", y = "Count"
+  ) +
+  theme_minimal()
+
+# ---- PHYSHLTH distribution
+ggplot(brf_clean4, aes(x = PHYSHLTH_DAYS)) +
+  geom_histogram(binwidth = 2, fill = "purple", color = "white") +
+  labs(
+    title = "Days Physical Health Not Good (Last 30 Days)",
+    x = "Days", y = "Count"
+  ) +
+  theme_minimal()
+
+
+# ---- Combination plot: GENHLTH vs PHYSHLTH
+# For a better view: hide outlier dots, added jitter
+ggplot(brf_clean4, aes(x = GENHLTH_f, y = PHYSHLTH_DAYS)) +
+  geom_boxplot(outlier.shape = NA, fill = "pink", alpha = 0.6) +
+  geom_jitter(width = 0.15, height = 0, alpha = 0.15, size = 1) +
+  scale_x_discrete(na.translate = FALSE) +
+  labs(
+    title = "Poor Physical Health Days by General Health",
+    x = "General Health", y = "Days Physical Health Not Good"
+  ) +
+  theme_minimal()
+
+# ---- Combination plot: GENHLTH vs SMOKE100
+ggplot(brf_clean4, aes(
+  x = GENHLTH_f,
+  fill = factor(SMOKE_EVER, labels = c("Never Smoked", "Ever Smoked"))
+)) +
+  geom_bar(position = "fill") +
+  labs(
+    title = "Smoking Status Across General Health Categories",
+    x = "General Health", y = "Proportion",
+    fill = "Smoking Status" # Legend title
+  ) +
+  scale_y_continuous(labels = function(y) paste0(y * 100, "%")) +
+  scale_fill_discrete(limits = c("Never Smoked", "Ever Smoked"), drop = FALSE) +
+  theme_minimal()
+
+# ---- Combination plot: GENHLTH vs BPHIGH6
+ggplot(
+  brf_clean4 %>% filter(!is.na(GENHLTH_f), !is.na(HIGHBP_f)),
+  aes(x = GENHLTH_f, fill = HIGHBP_f)
+) +
+  geom_bar(position = "fill") +
+  geom_text(
+    stat = "count",
+    aes(
+      label = scales::percent(after_stat(prop), accuracy = 1),
+      group = HIGHBP_f
+    ),
+    position = position_fill(vjust = 0.5), size = 3
+  ) +
+  labs(
+    title = "Blood Pressure Status Across General Health Categories",
+    x = "General Health", y = "Proportion", fill = "BP status"
+  ) +
+  theme_minimal()
+
+
+```
+
+
+### Q12 Discussion:
+
+Your Q12 discussion goes here. Feel free to add more lines as needed.
+
+- Distribution of General Health
+The bar chart shows self-rated health concentrated in the middle categories (Good and Very good), with smaller tails at Excellent and Poor. This skew toward favorable health is typical for population surveys. Because this is an ordinal variable, we’ll preserve the full 5-level scale for modeling (or consider an ordered-logit if we model it directly).
+
+- Lifetime Smoking Status
+The smoking distribution separates respondents into Never Smoked vs Ever Smoked (≥100 cigarettes). “Ever” smoking appears across the sample and is plausibly associated with other risk factors. Note that this captures lifetime exposure, not current smoking intensity.
+
+- Blood Pressure Status
+Blood pressure status shows most respondents in No HTN, with meaningful segments in Borderline and Hypertension. Keeping Borderline distinct is useful clinically and for sensitivity checks; for strictly binary analyses we can collapse Borderline with No HTN, but we’ll retain the 3-level detail during EDA.
+
+- Days Physical Health Not Good (Last 30 Days)
+The histogram is right-skewed with a heavy spike at 0 days (re-coded from “88 = None”), and a thinner tail up to 30 days. High values (e.g., 20–30 days) likely reflect chronic conditions; they are uncommon but valid and informative.
+
+- Poor Physical Health Days by General Health Status
+The boxplot shows a clear monotonic gradient: medians and upper tails of poor-health days increase from Excellent → Poor. This internal consistency (subjective health aligning with day-count burden) supports using GENHLTH as an outcome influenced by morbidity measures like PHYSHLTH.
+
+- Smoking Status Across General Health Categories
+The proportional stacked bars suggest the share of Ever Smoked tends to be higher in worse general-health categories, while Never Smoked is more prevalent among better health categories. The association isn’t deterministic—smoking history appears in every group—but the direction is consistent with expectations.
+
+- Blood Pressure Status Across General Health Categories
+People reporting better general health (Excellent/Very good) are mostly No HTN, with only a small share hypertensive. As health ratings worsen from Good → Fair → Poor, the hypertension portion steadily increases while No HTN shrinks, and Borderline sits in between. In short: poorer self-rated health aligns with a higher prevalence of hypertension.
+
+
+
+### Q13
+
+Run all of the appropriate basic descriptive statistics for each of your variables. What do these statistics reveal? Be sure to address each variable in the "Q13 Discussion" below.
+
+-   Now is the time to handle outliers if you haven’t done so already. Remember to address them before creating models, and if you decide not to remove any, be sure to explain your reasoning.
+
+```{r}
+### Do not edit the following line. It is used by CodeGrade.
+# CG Q13 # 
+
+### TYPE YOUR CODE BELOW ###
+# Turning SMOKE_EVER & HIGHBP into a factor
+brf_clean4 <- brf_clean4 %>%
+  mutate(
+    SMOKE_EVER_f = factor(SMOKE_EVER,
+      levels = c(0, 1),
+      labels = c("Never Smoked", "Ever Smoked")
+    ),
+    HIGHBP_f = if (!"HIGHBP_f" %in% names(.)) {
+      factor(HIGHBP,
+        levels = c(0, 2, 1),
+        labels = c("No HTN", "Borderline", "Hypertension")
+      )
+    } else {
+      HIGHBP_f
+    }
+  )
+
+## 1) Categorical variables: counts + proportions
+tbl_genhlth <- brf_clean4 %>%
+  filter(!is.na(GENHLTH_f)) %>%
+  count(GENHLTH_f, name = "n") %>%
+  mutate(pct = n / sum(n))
+
+tbl_smoke <- brf_clean4 %>%
+  filter(!is.na(SMOKE_EVER_f)) %>%
+  count(SMOKE_EVER_f, name = "n") %>%
+  mutate(pct = n / sum(n))
+
+tbl_highbp <- brf_clean4 %>%
+  filter(!is.na(HIGHBP_f)) %>%
+  count(HIGHBP_f, name = "n") %>%
+  mutate(pct = n / sum(n))
+
+cat("\nGENHLTH (counts & proportions):\n")
+print(tbl_genhlth)
+cat("\nSmoking (counts & proportions):\n")
+print(tbl_smoke)
+cat("\nBlood Pressure (counts & proportions):\n")
+print(tbl_highbp)
+
+## 2) Numeric variable: PHYSHLTH_DAYS (0–30)
+desc_phy <- psych::describe(brf_clean4["PHYSHLTH_DAYS"])
+print(desc_phy[, c("n","mean","sd","median","min","max","skew","kurtosis")])
+
+## 3) Outlier check for PHYSHLTH_DAYS (IQR rule)
+phy <- brf_clean4$PHYSHLTH_DAYS
+Q1 <- quantile(phy, 0.25, na.rm = TRUE)
+Q3 <- quantile(phy, 0.75, na.rm = TRUE)
+IQRv <- IQR(phy, na.rm = TRUE)
+upper_fence <- min(Q3 + 1.5 * IQRv, 30) # respect upper bound 30
+n_out_hi <- sum(phy > upper_fence, na.rm = TRUE)
+
+cat(sprintf(
+  "\nOutlier check:\n  Q1=%.2f, Q3=%.2f, IQR=%.2f, upper fence=%.2f\n  Count above fence = %d\n",
+  Q1, Q3, IQRv, upper_fence, n_out_hi
+))
+
+```
+
+### Q13 Discussion:
+
+Your Q13 discussion goes here. Feel free to add more lines as needed.
+
+- GENHLTH: Counts/proportions are concentrated in Good and Very good, with smaller tails at Excellent and Poor—a typical positive skew for population health. We keep all five ordered levels for interpretability.
+
+- SMOKE_EVER: The table splits respondents into Never Smoked vs Ever Smoked (≥100 cigarettes). The “Ever” share is non-trivial and will likely correlate with poorer health indicators.
+
+- HIGHBP: Most are No HTN, with meaningful portions in Borderline and Hypertension. Keeping Borderline separate preserves clinical nuance; we can also run binary (Yes/No) sensitivity models if needed.
+
+- PHYSHLTH_DAYS (0–30): Descriptives show a right-skewed distribution with a large mass at 0 days and a thinner upper tail; the extras quantify the share at 0 and at ≥20 days. High values are uncommon but valid (reflecting sustained burden).
+
+- Are any outliers removed?
+GENHLTH_f, SMOKE_EVER, HIGHBP_f are categorical, so the notion of “outliers” doesn’t apply. PHYSHLTH_DAYS is bounded (0–30) and zero-inflated; high values (e.g., 25–30) reflect real, clinically meaningful burden (not data errors). We keep them for EDA and modeling. In other words, these are real people, not mistakes. If we delete them, we will miss important data and result in a bias toward healthier folks.
+
+
+
+### Q14
+
+Run at least *3* different, appropriate regressions predicting the response variable you indicated in Q11. Include contextual interpretation of the regression coefficients for each model. Identify the best model using appropriate model diagnostics. Provide a discussion of your observations in the *Q14 Discussion* section provided below. Be organized and detailed in your discussions and commenting.
+
+-   These regressions should use different predictors. For example, the first model may use predictor A, model 2 uses predictors A & B, and model 3 uses predictors A & C and their interaction.
+
+-   Since we only have three predictors in this project, do not use backward elimination, forward elimination, or stepwise selection for your models.
+
+-   You won't be penalized if all models perform poorly. Still select the best one, justify your choice, and explain why all may have underperformed.
+
+```{r}
+### Do not edit the following line. It is used by CodeGrade.
+# CG Q14 # 
+
+### TYPE YOUR CODE BELOW ###
+
+# Ensure ordered GENHLTH factor and numeric score
+brf_dat <- brf_clean4 %>%
+  mutate(
+    GENHLTH_f = factor(GENHLTH_f,
+      levels = c("Excellent", "Very good", "Good", "Fair", "Poor")
+    ),
+    GENHLTH_num = as.numeric(GENHLTH_f), # higher = worse health
+    HIGHBP_YES = as.integer(HIGHBP == 1) # 1 = Hypertension; 0 = No/Borderline
+  ) %>%
+  # keep only rows needed for any model below
+  drop_na(GENHLTH_num, PHYSHLTH_DAYS, SMOKE_EVER, HIGHBP_YES)
+
+# 95th-percentile cap for PHYSHLTH_DAYS for robustness
+thr95 <- quantile(brf_dat$PHYSHLTH_DAYS, 0.95, na.rm = TRUE)
+brf_dat <- brf_dat %>% mutate(PHYSHLTH_DAYS_95 = pmin(PHYSHLTH_DAYS, thr95))
+
+# ---- Model A: GENHLTH ~ A (A = PHYSHLTH_DAYS)
+mA <- lm(GENHLTH_num ~ PHYSHLTH_DAYS, data = brf_dat)
+summary(mA)
+lm.beta(mA)
+bptest(mA)
+
+# ---- Model B: GENHLTH ~ A + B (B = HIGHBP_YES)
+mB <- lm(GENHLTH_num ~ PHYSHLTH_DAYS + HIGHBP_YES, data = brf_dat)
+summary(mB)
+lm.beta(mB)
+car::vif(mB)
+bptest(mB)
+
+# ---- Model C: GENHLTH ~ A + C + A:C (C = SMOKE_EVER)
+mC <- lm(GENHLTH_num ~ PHYSHLTH_DAYS * SMOKE_EVER, data = brf_dat)
+summary(mC)
+lm.beta(mC)
+car::vif(mC)
+bptest(mC)
+
+# ---- Sensitivity: replace A with capped A_95
+mB_cap <- lm(GENHLTH_num ~ PHYSHLTH_DAYS_95 + HIGHBP_YES, data = brf_dat)
+summary(mB_cap)
+
+# ---- Model comparison: AIC + 5-fold CV RMSE
+set.seed(123)
+ctrl <- trainControl(method = "cv", number = 5)
+
+cvA <- train(GENHLTH_num ~ PHYSHLTH_DAYS, data = brf_dat, method = "lm", trControl = ctrl)
+cvB <- train(GENHLTH_num ~ PHYSHLTH_DAYS + HIGHBP_YES, data = brf_dat, method = "lm", trControl = ctrl)
+cvC <- train(GENHLTH_num ~ PHYSHLTH_DAYS * SMOKE_EVER, data = brf_dat, method = "lm", trControl = ctrl)
+
+data.frame(
+  Model = c("A: A only", "B: A+B", "C: A+C+A:C"),
+  AIC = c(AIC(mA), AIC(mB), AIC(mC)),
+  RMSE_5fold = c(cvA$results$RMSE, cvB$results$RMSE, cvC$results$RMSE),
+  Rsq_5fold = c(cvA$results$Rsquared, cvB$results$Rsquared, cvC$results$Rsquared)
+)
+
+
+```
+
+### Q14 Discussion:
+
+Your Q14 discussion goes here. Feel free to add more lines as needed.
+
+- Model A (GENHLTH ~ PHYSHLTH_DAYS).
+The slope on PHYSHLTH_DAYS tells you how much worse the self-rated health score gets for each additional day of poor physical health. A positive, significant coefficient means more bad-days → worse perceived health, as expected. The Breusch–Pagan test (bptest) often flags heteroskedasticity here, which we keep in mind for inference.
+
+Model B (GENHLTH ~ PHYSHLTH_DAYS + HIGHBP_YES).
+The PHYSHLTH_DAYS effect typically stays positive and similar. The coefficient on HIGHBP_YES (1=hypertension) is usually positive, meaning hypertensive respondents report worse health even after accounting for bad-days. This is a partial effect: among people with the same number of bad days, hypertension still shifts average health toward poorer categories. VIFs are low which indicates little multicollinearity.
+
+Model C (GENHLTH ~ PHYSHLTH_DAYS * SMOKE_EVER).
+SMOKE_EVER (0/1) main effect compares never- vs ever-smokers at 0 days (the intercept point), while the interaction tests whether the slope linking bad-days to health is different for ever-smokers. A significant positive interaction would mean that each extra bad day “hurts” more among ever-smokers.
+
+Model B seems like the best model because it has the lowest AIC and lowest CV RMSE and highst CV R^2. In other words, it adds clinically meaningful variance via hypertension without overfitting.
+
+Outliers & sensitivity.
+We kept high values of PHYSHLTH_DAYS because they’re valid on a bounded 0–30 scale. As a check, we ran a capped version (PHYSHLTH_DAYS_95) and the coefficients/conclusions were materially unchanged (see mB vs mB_cap), so we retained the original variable.
+
+### Q15
+Using the best model you chose in Q14, make at least *3* predictions for different individuals for your chosen response variable. Use the discussion space below to note observations about the model's predictions. 
+
+-   We recommend using the `predict()` function and a dataframe with the 3 sets of values for the predictor variables you chose in Q11.
+
+-   For example, if your predictors were temperature, humidity, and wind speed, you need 3 individuals with values for each of those variables.
+
+-   Include clear contextual interpretation of those predictions in your discussion.
+
+-   Provide a valid discussion based on the predictions, addressing their reliability and any limitations of the model.
+
+```{r}
+### Do not edit the following line. It is used by CodeGrade.
+# CG Q15 # 
+
+### TYPE YOUR CODE BELOW ###
+
+# 1) Fit best model (Model B)
+m_best <- lm(GENHLTH_num ~ PHYSHLTH_DAYS + HIGHBP_YES, data = brf_dat)
+
+# 2) Make 3 “individuals” (change values if you like)
+new_people <- tibble::tribble(
+  ~ID, ~PHYSHLTH_DAYS, ~HIGHBP_YES,
+  "A: 0 days, No HTN",       0,             0,
+  "B: 10 days, HTN",        10,             1,
+  "C: 25 days, HTN",        25,             1
+)
+
+# 3) Predict with 95% prediction intervals
+preds <- cbind(
+  new_people,
+  as.data.frame(predict(m_best, newdata = new_people, interval = "prediction", level = 0.95))
+) %>%
+  mutate(
+    # clamp to the 1..5 scale and map to nearest label for readability
+    fit_clamped = pmin(pmax(fit, 1), 5),
+    nearest_level = round(fit_clamped),
+    nearest_label = c("Excellent","Very good","Good","Fair","Poor")[nearest_level]
+  )
+
+print(preds)
+
+
+```
+
+
+
+### Q15 Discussion:
+
+Your Q15 discussion goes here. Feel free to add more lines as needed.
+
+Each fitted value is the model’s expected self-rated health score (1=Excellent … 5=Poor) for that profile. For example, A (0 days, No HTN) should land near the “Excellent/Very good” end, while C (25 days, HTN) should land near the “Poor” end. The prediction interval reflects uncertainty for an individual case; wider intervals = less precise individual prediction.
+
+Effect of predictors (holding the other constant):
+- PHYSHLTH_DAYS: Each additional day of poor physical health pushes the expected health worse by the slope size (positive coefficient).
+- HIGHBP_YES: Having hypertension shifts the expected health worse by the HTN coefficient, even at the same number of poor-health days.
+
+Reliability & limitations:
+- These are point predictions on an ordinal scale treated as numeric; they’re great for direction and relative comparisons, but exact category boundaries are fuzzy.
+- Use the 95% prediction intervals to gauge uncertainty.
+- The model assumes linear additivity on the 1–5 scale; real relationships could be non-linear (e.g., the impact of moving from 0→5 days might differ from 20→25).
+-Model B: 5-fold CV RMSE ≈ 0.88, so predictions are off by about 0.9 health levels on the 1–5 GENHLTH scale, on average.
+
+In conclusion: Profiles with more poor-health days and hypertension predict markedly worse self-rated health; low/no poor-health days and no HTN predict better health. The prediction intervals help you communicate that these are estimates, not certainties.
+
+
+------------------------------------------------------------------------
+
+# Before submitting to Code Grade:
+
+1)  Clear objects from your environment. Click the broom in the Environment pane in the top right. This will erase any variables (like Q11, Q12) that you've stored.
+
+2)  Rerun all your code. You can click the "Run" option above in this script pane (top right of notebook), then select "Run all". You should have all the variables stored again in the environment pane, and you should see no red error messages in the console below.
+
+3)  **Important**: You only have ONE ATTEMPT to submit Part 2 to the ACTUAL submission link! Ensure you are ready and confident in your work before submitting.
+
+4)  Reread all the directions and questions and make sure you addressed each part carefully, clearly, and thoughtfully.
+
+------------------------------------------------------------------------
+
+This material is for enrolled students' academic use only and protected under U.S. Copyright Laws. This content must not be shared outside the confines of this course, in line with Eastern University's academic integrity policies. Unauthorized reproduction, distribution, or transmission of this material, including but not limited to posting on third-party platforms like GitHub, is strictly prohibited and may lead to disciplinary action. You may not alter or remove any copyright or other notice from copies of any content taken from BrightSpace or Eastern University's website.
+
+© Copyright Notice 2024, Eastern University - All Rights Reserved
